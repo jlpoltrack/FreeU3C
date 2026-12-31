@@ -1,0 +1,23 @@
+# Power of Ten (Holzmann, JPL) as clang-tidy checks; tools/static_analysis.py runs it (CI too).
+# Rule 1: misc-no-recursion (goto: tools/p10_check.py). Rule 4: function-size. Rule 7: unused-return-value, cert-err33-c.
+# Off: signed-bitwise and FixedAddressDereference (register access), Annex K buffer advice, style-only checks.
+Checks: >-
+  -*,
+  clang-analyzer-*,
+  bugprone-*,
+  cert-err33-c,
+  misc-no-recursion,
+  readability-function-size,
+  -bugprone-signed-bitwise,
+  -bugprone-easily-swappable-parameters,
+  -bugprone-reserved-identifier,
+  -bugprone-assignment-in-if-condition,
+  -clang-analyzer-optin.core.FixedAddressDereference,
+  -clang-analyzer-security.insecureAPI.DeprecatedOrUnsafeBufferHandling
+WarningsAsErrors: '*'
+CheckOptions:
+  readability-function-size.LineThreshold: 60
+  readability-function-size.NestingThreshold: 5
+  readability-function-size.ParameterThreshold: 6
+HeaderFilterRegex: '.*'
+ExcludeHeaderFilterRegex: '.*/(third_party|vendor|build|_deps|SDKs)/.*'

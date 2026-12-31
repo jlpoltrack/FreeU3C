@@ -1,0 +1,109 @@
+name: CI
+on:
+  workflow_dispatch: # only by hand while we test on hardware: images and checks are made locally (docs/firmware.md, "Building")
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-and-check:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.3.3 # uvx runs the pinned clang-tidy
+        with:
+          enable-cache: false
+      - name: Install host tools
+        run: sudo apt-get update && sudo apt-get install -y cmake ninja-build && pip install --user --break-system-packages unicorn==2.1.4
+      # The settings page is tested in a real browser. With CI set, tests/test_web_page.mjs fails instead of skipping.
+      - name: Install Playwright
+        run: npm install --no-save --no-package-lock playwright@1.63.0 && npx playwright install --with-deps chromium
+      # Arm GNU Toolchain 15.3.Rel2, the compiler the bench uses (16.2 miscompiles)
+      - name: Cache Arm GNU Toolchain
+        uses: actions/cache@v6
+        with:
+          path: ~/arm-gnu-toolchain
+          key: arm-gnu-toolchain-15.3.rel2-x86_64
+      - name: Fetch Arm GNU Toolchain
+        run: |
+          if [ ! -d ~/arm-gnu-toolchain/bin ]; then
+            curl -sfL -o /tmp/gcc.tar.xz "https://gitlab.arm.com/api/v4/projects/tooling%2Fgnu-toolchains-for-arm/packages/generic/gnu-toolchain/15.3.rel2/arm-gnu-toolchain-15.3.rel2-x86_64-arm-none-eabi.tar.xz"
+            echo "463df9665c246fa13bab2102115bbf83440661b6eb70b44f3dfd4712ca30037a  /tmp/gcc.tar.xz" | sha256sum -c
+            mkdir -p ~/arm-gnu-toolchain && tar -xJf /tmp/gcc.tar.xz -C ~/arm-gnu-toolchain --strip-components=1
+          fi
+          echo ~/arm-gnu-toolchain/bin >> "$GITHUB_PATH"
+      - name: Cache RISC-V toolchain
+        uses: actions/cache@v6
+        with:
+          path: ~/riscv-gcc
+          key: xpack-riscv-none-elf-gcc-15.2.0-1-x64
+      - name: Fetch RISC-V toolchain
+        run: |
+          if [ ! -d ~/riscv-gcc/bin ]; then
+            curl -sfL -o /tmp/rv.tgz "https://github.com/xpack-dev-tools/riscv-none-elf-gcc-xpack/releases/download/v15.2.0-1/xpack-riscv-none-elf-gcc-15.2.0-1-linux-x64.tar.gz"
+            echo "aaaa8060c914851a3e5ee1ba82cc3d6f80972f90638a05c6e823a37557a33758  /tmp/rv.tgz" | sha256sum -c
+            mkdir -p ~/riscv-gcc && tar -xzf /tmp/rv.tgz -C ~/riscv-gcc --strip-components=1
+          fi
+          echo ~/riscv-gcc/bin >> "$GITHUB_PATH"
+      # cppcheck 2.22.0 as on the bench: Ubuntu's 2.13 reports false alarms 2.22 doesn't
+      - name: Cache cppcheck
+        uses: actions/cache@v6
+        with:
+          path: ~/cppcheck
+          key: cppcheck-2.22.0-ubuntu-24.04
+      - name: Build cppcheck
+        run: |
+          if [ ! -x ~/cppcheck/bin/cppcheck ]; then
+            git clone -q --depth 1 -b 2.22.0 https://github.com/danmar/cppcheck /tmp/cppcheck
+            cmake -S /tmp/cppcheck -B /tmp/cppcheck/build -DCMAKE_BUILD_TYPE=Release -DUSE_MATCHCOMPILER=ON \
+              -DCMAKE_INSTALL_PREFIX="$HOME/cppcheck" -DFILESDIR="$HOME/cppcheck/share/cppcheck"
+            cmake --build /tmp/cppcheck/build -j"$(nproc)" && cmake --install /tmp/cppcheck/build
+          fi
+          echo ~/cppcheck/bin >> "$GITHUB_PATH"
+      # Host build with tests, and the target build, which the emulator tests run.
+      - name: Build
+        run: |
+          cmake -G Ninja -S . -B build/main -DCMAKE_BUILD_TYPE=MinSizeRel && cmake --build build/main
+          cmake -G Ninja -S . -B build/m0 -DCMAKE_BUILD_TYPE=MinSizeRel -DCMAKE_TOOLCHAIN_FILE=cmake/cortex-m0.cmake
+          cmake -G Ninja -S . -B build/plus-host -DPAD=ultimate3c_plus -DCMAKE_BUILD_TYPE=MinSizeRel && cmake --build build/plus-host
+          cmake -G Ninja -S . -B build/plus -DPAD=ultimate3c_plus -DCMAKE_BUILD_TYPE=MinSizeRel -DCMAKE_TOOLCHAIN_FILE=cmake/riscv-ch585.cmake
+          cmake --build build/plus && riscv-none-elf-size build/plus/*.elf
+          cmake --build build/m0 && arm-none-eabi-size -t build/m0/libpad_core.a build/m0/*.elf
+      - name: Tests
+        run: ctest --test-dir build/main --output-on-failure && ctest --test-dir build/plus-host --output-on-failure && python3 tools/run_tests.py && node --test tests/*.mjs
+      - name: Power of Ten checks (heap, conditional compilation)
+        run: tools/p10_check.py
+      - name: Static analysis (cppcheck, clang-tidy)
+        run: tools/static_analysis.py
+      # Last, so that images only exist if every check passed. boot_test stays out: it is for the emulator only.
+      - name: Collect the 3C images
+        id: images
+        env:
+          PR_HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          if ! grep -qx 'RADIO_BUILT_IN:BOOL=OFF' build/m0/CMakeCache.txt; then
+            echo "::error::RADIO_BUILT_IN is not OFF: these images may hold 8BitDo's radio microcode and must not be uploaded"
+            exit 1
+          fi
+          commit=$(git rev-parse HEAD)
+          mkdir images
+          for name in bringup stages console trial storetest ultimate3c; do cp "build/m0/$name.bin" "build/m0/$name.elf" images/; done
+          cd images
+          sha256sum -- *.bin *.elf > SHA256SUMS
+          {
+            echo "Ultimate 3C firmware (80NF, Yichip YC3121). Not for the 3C+."
+            echo "commit $commit"
+            if [ -n "$PR_HEAD" ]; then echo "a test merge of pull request commit $PR_HEAD"; fi
+            echo "run $GITHUB_RUN_NUMBER, https://github.com/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+            echo
+            cat SHA256SUMS
+          } > BUILD.txt
+          cat BUILD.txt
+          echo "commit=$commit" >> "$GITHUB_OUTPUT"
+      - name: Upload the 3C images
+        uses: actions/upload-artifact@v7
+        with:
+          name: ultimate3c-${{ steps.images.outputs.commit }}
+          path: images/
+          if-no-files-found: error
+          retention-days: 90

@@ -1,0 +1,11 @@
+.DS_Store
+build/
+.venv/
+__pycache__/
+.claude/*
+!.claude/skills/
+out/
+vendor/
+web/ultimate3c-full.js
+/backups/
+node_modules/

@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="color-scheme" content="dark">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FreeU3C</title>
+<link rel="stylesheet" href="style.css?v=15bd6dfe">
+</head>
+<body>
+<main>
+<section id="stage" aria-label="Controller">
+  <header>
+    <h1>FreeU3C</h1>
+    <p id="link"></p>
+    <div id="profile-row"><span id="profile-label" aria-hidden="true">Profile<small>Outline: in use</small></span><div class="choice" id="profiles" role="radiogroup" aria-label="Profile"></div></div>
+  </header>
+  <div id="padbox">
+    <svg id="pad" viewBox="44 8 552 446" role="group" aria-label="Choose a button to set it up"></svg>
+    <div id="offcard">
+      <h2 id="off-title"></h2>
+      <p id="off-text" role="status"></p>
+      <p id="off-kept" hidden>Your unsent changes are kept</p>
+      <button type="button" id="connect" class="primary">Connect</button>
+    </div>
+  </div>
+  <p class="keyline" id="keyline"></p>
+  <div id="mode">
+    <p id="mode-now" role="status"></p>
+    <ul id="modes" aria-label="Modes: player lights, name, and the button to hold when turning it on"></ul>
+  </div>
+</section>
+
+<section id="panel" aria-label="Settings">
+  <div id="tabs" role="tablist">
+    <button role="tab" id="tab-buttons" aria-controls="p-buttons">Buttons</button>
+    <button role="tab" id="tab-sticks" aria-controls="p-sticks">Sticks</button>
+    <button role="tab" id="tab-aim" aria-controls="p-aim">Motion</button>
+    <button role="tab" id="tab-live" aria-controls="p-live">Live</button>
+    <button role="tab" id="tab-device" aria-controls="p-device">Controller</button>
+    <button role="tab" id="tab-update" aria-controls="p-update">Update</button>
+  </div>
+
+  <div id="intro" class="stack">
+    <h2>Connect a controller to see its settings</h2>
+    <p>With the controller off, hold <b>B</b> and press <b>Home</b>. Then connect.</p>
+    <details class="more"><summary>Controller not listed?</summary>
+      <p>Settings need Generic mode, and a new Ultimate 3C starts in Switch Pro mode. With a USB cable: hold B while you plug it in. This page works with the open firmware only, not 8BitDo's.</p></details>
+    <div><button type="button" class="power-on">Buttons at power-on</button></div>
+  </div>
+
+  <div role="tabpanel" id="p-buttons" aria-labelledby="tab-buttons">
+    <fieldset id="f-buttons" disabled><div class="body-of">
+      <div id="editor" class="stack"></div>
+      <div class="block" id="changed">
+        <div class="row"><h3 id="changes-title"></h3><button type="button" id="reset" class="quiet push">Reset all</button></div>
+        <div id="changes" class="list"></div>
+      </div>
+    </div></fieldset>
+  </div>
+
+  <div role="tabpanel" id="p-sticks" aria-labelledby="tab-sticks" hidden>
+    <fieldset id="f-sticks" disabled><div class="stack body-of">
+      <div class="choice" role="radiogroup" aria-label="Sticks">
+        <label><input type="radio" name="sticks" value="feel" checked><span>Dead zone and response</span></label>
+        <label><input type="radio" name="sticks" value="slow"><span id="slow-now"></span></label></div>
+      <div class="stack" id="feel">
+      <div class="sticksets">
+        <div class="stickset">
+          <h3>Left stick</h3>
+          <div class="pictures"><svg id="zone-left" viewBox="-52 -52 104 104" aria-hidden="true"></svg><svg id="graph-left" viewBox="-2 -102 104 104" aria-hidden="true"></svg></div>
+          <div><label for="left">Dead zone</label> <output id="left-out" for="left"></output><input type="range" id="left" aria-label="Left stick dead zone" min="0" max="30"></div>
+          <div><label for="left-curve">Response</label> <output id="left-curve-out" for="left-curve"></output><input type="range" id="left-curve" aria-label="Left stick response" min="-100" max="100" step="5"></div>
+        </div>
+        <div class="stickset">
+          <h3>Right stick</h3>
+          <div class="pictures"><svg id="zone-right" viewBox="-52 -52 104 104" aria-hidden="true"></svg><svg id="graph-right" viewBox="-2 -102 104 104" aria-hidden="true"></svg></div>
+          <div><label for="right">Dead zone</label> <output id="right-out" for="right"></output><input type="range" id="right" aria-label="Right stick dead zone" min="0" max="30"></div>
+          <div><label for="right-curve">Response</label> <output id="right-curve-out" for="right-curve"></output><input type="range" id="right-curve" aria-label="Right stick response" min="-100" max="100" step="5"></div>
+        </div>
+      </div>
+      <p class="hint">Raise the dead zone only if the dot moves by itself</p>
+      <div><h3>Calibrate the sticks</h3>
+        <ol class="calibrate"><li>Hold L1, R1, − and + for 8 seconds</li><li>Turn both sticks around</li><li>Press the same four again</li></ol></div>
+      </div>
+      <div class="stack" id="slow" hidden></div>
+    </div></fieldset>
+  </div>
+
+  <div role="tabpanel" id="p-aim" aria-labelledby="tab-aim" hidden>
+    <fieldset id="f-aim" disabled><div class="stack body-of" id="aim"></div></fieldset>
+  </div>
+
+  <div role="tabpanel" id="p-live" aria-labelledby="tab-live" hidden>
+    <div id="live-on" class="stack" hidden>
+      <div class="tiles" id="tiles"></div>
+      <details class="more" id="sensor-help" hidden><summary>The motion sensor doesn't answer: how to wake it</summary>
+        <p>Take the cable out, switch the controller off, wait 10 seconds, and switch it on.</p></details>
+      <div class="block">
+        <div class="row"><h3>Gyro, last 10 seconds, °/s</h3><button type="button" id="savelog" class="push">Save log (CSV)</button></div>
+        <p class="legend"><span class="s1">X</span><span class="s2">Y</span><span class="s3">Z</span><output id="gyrotip"></output></p>
+        <svg id="gyro" role="img" aria-label="Gyro over the last 10 seconds; the table below has the current values"></svg>
+      </div>
+      <details class="block"><summary><h3>All values</h3></summary>
+        <table id="values"></table>
+        <p class="hint">Read about 30 times a second while this tab is open.</p>
+      </details>
+    </div>
+  </div>
+
+  <div role="tabpanel" id="p-device" aria-labelledby="tab-device" hidden>
+    <div class="stack">
+      <fieldset id="f-device" disabled><div class="stack body-of">
+        <div class="setting"><label for="vibration">Vibration</label> <output id="vibration-out" for="vibration"></output><input type="range" id="vibration" min="0" max="100" step="5">
+          <p class="hint" id="vibration-note"></p></div>
+        <div class="block">
+          <h3>Profiles</h3>
+          <p class="hint">On the controller: hold D-pad Left or Right and press Star.</p>
+          <label class="check"><input type="checkbox" id="per-mode" checked><span>Each mode remembers its own profile<small>Off: one profile for all modes. Takes effect at once</small></span></label>
+          <div class="row"><span id="copies-label"></span><span class="row" id="copies"></span>
+            <button type="button" id="clear" class="push"></button></div>
+          <div class="row"><button type="button" id="save-file">Back up all profiles</button><button type="button" id="load-file">Restore a backup</button></div>
+          <input type="file" id="file" accept=".json,application/json" hidden>
+        </div>
+        <div class="block">
+          <div class="row"><h3>Choose the device and mode</h3><button type="button" class="power-on push">Buttons at power-on</button></div>
+          <p class="hint">Hold a D-pad direction while turning it on: each is one device</p>
+          <p class="hint">Hold Pair for 3 seconds to pair a new device there</p>
+        </div>
+        <p class="hint" id="version"></p>
+      </div></fieldset>
+    </div>
+  </div>
+
+  <div role="tabpanel" id="p-update" aria-labelledby="tab-update" hidden>
+    <div class="stack">
+      <div class="choice" id="models" role="radiogroup" aria-label="Device to update"></div>
+      <p class="hint" id="model-state"></p>
+      <p class="hint" id="newer" hidden></p>
+      <ol class="steps">
+        <li><b id="first">Update via 8BitDo first</b>
+          <p class="hint" id="complete"></p>
+          <div class="row" id="firmware-row"><button type="button" id="pick-firmware" aria-describedby="firmware-name">Choose file</button><output id="firmware-name"></output></div>
+          <input type="file" id="firmware" accept=".dat,.bin" hidden></li>
+        <li><b>Start the bootloader</b>
+          <p class="hint" id="model-boot"></p>
+          <div class="row"><button type="button" id="boot">Restart in bootloader</button></div></li>
+        <li><b>Install</b>
+          <p class="hint">Pick the bootloader in the browser's list. Keep this tab open.</p>
+          <div class="row"><button type="button" id="check">Check only</button><button type="button" id="install" class="primary">Install</button></div>
+          <p class="hint" id="missing">Choose the file first</p>
+          <progress id="flashing" max="1" value="0" hidden></progress></li>
+      </ol>
+      <details class="more" name="update-help"><summary>Going back to 8BitDo's firmware</summary><p id="model-stock"></p></details>
+      <details class="more" name="update-help"><summary>If it breaks off</summary><p id="model-again"></p>
+        <div class="row"><button type="button" id="leave">Leave bootloader</button></div></details>
+    </div>
+  </div>
+
+  <div id="bar">
+    <p id="status" role="status"></p>
+    <div class="row push">
+      <button type="button" id="discard" hidden>Discard</button>
+      <button type="button" id="use" hidden></button>
+      <button type="button" id="apply" class="primary" hidden>Apply</button>
+    </div>
+  </div>
+</section>
+</main>
+<dialog id="power-on" aria-labelledby="power-on-title">
+  <form method="dialog" class="row"><h2 id="power-on-title">Turning the controller on</h2><button class="push">Close</button></form>
+  <div class="picture" tabindex="0" role="group" aria-label="Picture of the buttons">
+    <img src="power-on.svg" width="1100" height="560" alt="Hold D-pad Up, Right, Down or Left for device 1, 2, 3 or 4. Hold X for Xbox Elite, A for DualShock 4, B for generic or Y for Switch Pro, or R1 with X for plain Xbox. Then press Home.">
+  </div>
+  <p>Start with the controller off, and hold until its lights come on. The device's light blinks first, then the lights show the mode.</p>
+  <p>Too many buttons at once? Choose the device first, then turn it off and on again with the mode.</p>
+</dialog>
+<script src="settings.js?v=15bd6dfe"></script>
+<script src="profile.js?v=15bd6dfe"></script>
+<script src="live.js?v=15bd6dfe"></script>
+<script src="modes.js?v=15bd6dfe"></script>
+<script src="pad.js?v=15bd6dfe"></script>
+<script src="liveview.js?v=15bd6dfe"></script>
+<script src="ultimate3c-template.js?v=15bd6dfe"></script>
+<script src="flash3c.js?v=15bd6dfe"></script>
+<script src="flash.js?v=15bd6dfe"></script>
+<script src="page.js?v=15bd6dfe"></script>
+<script src="update.js?v=15bd6dfe"></script>
+</body>
+</html>

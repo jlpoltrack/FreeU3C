@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 380" width="1100" height="380" role="img">
+<title>Player lights at power-on: the device number blinks, then the mode shows</title>
+<style>text{font:500 18px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;fill:#fff}
+.h{font-size:22px;font-weight:700}.soft{fill:#dbe3ff;font-size:16px}.b{font-weight:700}.chip{font-weight:700;fill:#16181d;text-anchor:middle}.mid{text-anchor:middle}
+.pad text{font:650 13px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;fill:var(--label,#fff);text-anchor:middle}.pad .note{font-size:11px;font-weight:500}
+.cap{fill:var(--cap,#2a2d35)}.heart{fill:var(--label,#fff)}.gate{fill:#c3c8d2}.hole{fill:#16181d}.dish{fill:#dfe2e8;stroke:#c3c8d2;stroke-width:1.5}</style>
+<rect width="1100" height="380" rx="20" fill="#2350d8"/>
+<text x="36" y="52" class="h">First: the device blinks</text>
+<text x="36" y="78" class="soft">For 1.5 seconds, only if you held a D-pad direction</text>
+<circle cx="53" cy="124" r="17" fill="#6fe3b4"/><text x="53" y="130" class="chip">▲</text>
+<text x="84" y="130" class="b">Device 1</text>
+<circle cx="234" cy="124" r="11" fill="#6fe3b4"/><text x="234" y="129" style="font-size:14px" class="chip">1</text>
+
+<circle cx="268" cy="124" r="11" fill="#0004" stroke="#fff6"/>
+<circle cx="302" cy="124" r="11" fill="#0004" stroke="#fff6"/>
+<circle cx="336" cy="124" r="11" fill="#0004" stroke="#fff6"/>
+<circle cx="53" cy="174" r="17" fill="#6fe3b4"/><text x="53" y="180" class="chip">▶</text>
+<text x="84" y="180" class="b">Device 2</text>
+<circle cx="234" cy="174" r="11" fill="#0004" stroke="#fff6"/>
+<circle cx="268" cy="174" r="11" fill="#6fe3b4"/><text x="268" y="179" style="font-size:14px" class="chip">2</text>
+
+<circle cx="302" cy="174" r="11" fill="#0004" stroke="#fff6"/>
+<circle cx="336" cy="174" r="11" fill="#0004" stroke="#fff6"/>
+<circle cx="53" cy="224" r="17" fill="#6fe3b4"/><text x="53" y="230" class="chip">▼</text>
+<text x="84" y="230" class="b">Device 3</text>
+<circle cx="234" cy="224" r="11" fill="#0004" stroke="#fff6"/>
+<circle cx="268" cy="224" r="11" fill="#0004" stroke="#fff6"/>
+<circle cx="302" cy="224" r="11" fill="#6fe3b4"/><text x="302" y="229" style="font-size:14px" class="chip">3</text>
+
+<circle cx="336" cy="224" r="11" fill="#0004" stroke="#fff6"/>
+<circle cx="53" cy="274" r="17" fill="#6fe3b4"/><text x="53" y="280" class="chip">◀</text>
+<text x="84" y="280" class="b">Device 4</text>
+<circle cx="234" cy="274" r="11" fill="#0004" stroke="#fff6"/>
+<circle cx="268" cy="274" r="11" fill="#0004" stroke="#fff6"/>
+<circle cx="302" cy="274" r="11" fill="#0004" stroke="#fff6"/>
+<circle cx="336" cy="274" r="11" fill="#6fe3b4"/><text x="336" y="279" style="font-size:14px" class="chip">4</text>
+
+<text x="590" y="52" class="h">Then: the mode</text>
+<text x="590" y="78" class="soft">Until the computer or console sets its own lights</text>
+<circle cx="607" cy="124" r="17" fill="#ffb27a"/><text x="607" y="130" class="chip">X</text>
+<text x="638" y="130" class="b">Xbox Elite</text>
+<circle cx="854" cy="124" r="11" fill="#0004" stroke="#fff6"/>
+<circle cx="888" cy="124" r="11" fill="#ffb27a"/><text x="888" y="129" style="font-size:14px" class="chip">2</text>
+
+<circle cx="922" cy="124" r="11" fill="#ffb27a"/><text x="922" y="129" style="font-size:14px" class="chip">3</text>
+
+<circle cx="956" cy="124" r="11" fill="#0004" stroke="#fff6"/>
+<circle cx="607" cy="174" r="17" fill="#ffb27a"/><text x="607" y="180" class="chip">A</text>
+<text x="638" y="180" class="b">DualShock 4</text>
+<circle cx="854" cy="174" r="11" fill="#0004" stroke="#fff6"/>
+<circle cx="888" cy="174" r="11" fill="#0004" stroke="#fff6"/>
+<circle cx="922" cy="174" r="11" fill="#0004" stroke="#fff6"/>
+<circle cx="956" cy="174" r="11" fill="#ffb27a"/><text x="956" y="179" style="font-size:14px" class="chip">4</text>
+
+<circle cx="607" cy="224" r="17" fill="#ffb27a"/><text x="607" y="230" class="chip">B</text>
+<text x="638" y="230" class="b">Generic</text>
+<circle cx="854" cy="224" r="11" fill="#ffb27a"/><text x="854" y="229" style="font-size:14px" class="chip">1</text>
+
+<circle cx="888" cy="224" r="11" fill="#0004" stroke="#fff6"/>
+<circle cx="922" cy="224" r="11" fill="#0004" stroke="#fff6"/>
+<circle cx="956" cy="224" r="11" fill="#0004" stroke="#fff6"/>
+<circle cx="607" cy="274" r="17" fill="#ffb27a"/><text x="607" y="280" class="chip">Y</text>
+<text x="638" y="280" class="b">Switch Pro</text>
+<circle cx="854" cy="274" r="11" fill="#0004" stroke="#fff6"/>
+<circle cx="888" cy="274" r="11" fill="#0004" stroke="#fff6"/>
+<circle cx="922" cy="274" r="11" fill="#ffb27a"/><text x="922" y="279" style="font-size:14px" class="chip">3</text>
+
+<circle cx="956" cy="274" r="11" fill="#0004" stroke="#fff6"/>
+<circle cx="607" cy="324" r="17" fill="#ffb27a"/><text x="607" y="330" class="chip">X</text>
+<text x="638" y="330" class="b">Plain Xbox, with R1</text>
+<circle cx="854" cy="324" r="11" fill="#0004" stroke="#fff6"/>
+<circle cx="888" cy="324" r="11" fill="#ffb27a"/><text x="888" y="329" style="font-size:14px" class="chip">2</text>
+
+<circle cx="922" cy="324" r="11" fill="#0004" stroke="#fff6"/>
+<circle cx="956" cy="324" r="11" fill="#0004" stroke="#fff6"/>
+</svg>

@@ -120,4 +120,4 @@ Chips in the other Ultimate 3 models: [docs/ultimate3-family.md](docs/ultimate3-
 
 ## License
 
-MIT, see [LICENSE](LICENSE). It also lists the third-party parts and their licences: cryptdo8 and TinyUSB (MIT, texts in `third_party/`), and WCH's libraries for the 3C+ (Apache-2.0).
+MIT, see [LICENSE](LICENSE). Third-party parts and their licences: [THIRD_PARTY.md](THIRD_PARTY.md).
